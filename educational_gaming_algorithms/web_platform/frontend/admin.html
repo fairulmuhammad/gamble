@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Gaming Platform - Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .educational-warning {
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-title h1 {
+            color: #e74c3c;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .dashboard-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d68910;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar select {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            background: white;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .pagination button:hover {
+            background: #f8f9fa;
+        }
+
+        .pagination button.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-suspended {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            height: 400px;
+            max-height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .chart-box canvas {
+            max-height: 320px !important;
+            width: 100% !important;
+            height: 320px !important;
+        }
+
+        .real-time-log {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+
+        .log-timestamp {
+            color: #95a5a6;
+        }
+
+        .log-level-info {
+            color: #3498db;
+        }
+
+        .log-level-warning {
+            color: #f39c12;
+        }
+
+        .log-level-error {
+            color: #e74c3c;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .search-bar {
+                flex-direction: column;
+            }
+            
+            .filter-bar {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Game Override Styles */
+        .game-type-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: #3498db;
+            color: white;
+        }
+
+        .outcome-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .outcome-win {
+            background: #28a745;
+            color: white;
+        }
+
+        .outcome-lose {
+            background: #dc3545;
+            color: white;
+        }
+
+        .outcome-jackpot {
+            background: #ffd700;
+            color: #333;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .time-remaining {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .user-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .user-cell small {
+            color: #7f8c8d;
+            font-size: 11px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        /* Keep tables a fixed height with scroll to avoid page growth */
+        .table-scroll {
+            max-height: 360px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .table-scroll table {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="educational-warning">
+        🛡️ ADMIN DASHBOARD - Educational Gaming Platform Management Interface
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="admin-title">
+                <div>🛡️</div>
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Educational Gaming Platform Management</p>
+                </div>
+            </div>
+            <div id="adminInfo">
+                <span id="adminName">Admin User</span>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Real-time Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎮</div>
+                <div class="stat-value" id="gamesPlayed">0</div>
+                <div class="stat-label">Games Played Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="totalRevenue">$0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚨</div>
+                <div class="stat-value" id="securityAlerts">0</div>
+                <div class="stat-label">Security Alerts</div>
+            </div>
+        </div>
+
+        <!-- User Management -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">👥 User Management</h2>
+                <button class="btn btn-primary" onclick="showCreateUserModal()">Create User</button>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" id="userSearch" placeholder="Search users..." onkeyup="searchUsers()">
+                <button class="btn btn-primary" onclick="searchUsers()">Search</button>
+                <button class="btn btn-success" onclick="loadUsers()">Refresh</button>
+            </div>
+
+            <div class="filter-bar">
+                <label>Status:</label>
+                <select id="userStatusFilter" onchange="filterUsers()">
+                    <option value="">All</option>
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                </select>
+                
+                <label>Country:</label>
+                <select id="userCountryFilter" onchange="filterUsers()">
+                    <option value="">All Countries</option>
+                </select>
+            </div>
+
+            <div class="table-scroll">
+            <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Country</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- Users will be populated here -->
+                </tbody>
+            </table>
+            </div>
+
+            <div class="pagination" id="usersPagination">
+                <!-- Pagination will be populated here -->
+            </div>
+        </div>
+
+        <!-- Game Sessions -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">🎮 Recent Game Sessions</h2>
+                <button class="btn btn-primary" onclick="loadGameSessions()">Refresh</button>
+            </div>
+
+            <div class="filter-bar">
+                <label>Game Type:</label>
+                <select id="gameTypeFilter" onchange="filterGameSessions()">
+                    <option value="">All Games</option>
+                    <option value="slot_machine">Slot Machine</option>
+                    <option value="blackjack">Blackjack</option>
+                    <option value="roulette">Roulette</option>
+                </select>
+                
+                <label>Date Range:</label>
+                <input type="date" id="gameDateFrom" onchange="filterGameSessions()">
+                <input type="date" id="gameDateTo" onchange="filterGameSessions()">
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>User</th>
+                        <th>Game</th>
+                        <th>Bet Amount</th>
+                        <th>Payout</th>
+                        <th>Net Result</th>
+                        <th>Timestamp</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="gameSessionsTableBody">
+                    <!-- Game sessions will be populated here -->
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <!-- Security Alerts -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">🚨 Security Monitoring</h2>
+                <button class="btn btn-warning" onclick="loadSecurityAlerts()">Refresh Alerts</button>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Alert ID</th>
+                        <th>User</th>
+                        <th>Alert Type</th>
+                        <th>Risk Level</th>
+                        <th>Description</th>
+                        <th>Timestamp</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="securityAlertsTableBody">
+                    <!-- Security alerts will be populated here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Game Outcome Overrides -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">🎯 Game Outcome Control</h2>
+                <button class="btn btn-success" onclick="openModal('gameOverrideModal')">
+                    Set Override
+                </button>
+            </div>
+            
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value" id="activeOverridesCount">0</div>
+                    <div class="stat-label">Active Overrides</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-value">Educational</div>
+                    <div class="stat-label">Demo Mode Only</div>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Game Type</th>
+                        <th>Force Outcome</th>
+                        <th>Expires</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="gameOverridesTableBody">
+                    <!-- Game overrides will be populated here -->
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <!-- Analytics Charts -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">📊 Analytics</h2>
+            </div>
+            <div class="charts-container">
+                <div class="chart-box">
+                    <div class="chart-title">Daily Revenue Trend</div>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-title">Game Popularity</div>
+                    <canvas id="gamePopularityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Activity Log -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">📋 Real-time Activity Log</h2>
+                <button class="btn btn-primary" onclick="toggleRealTimeLog()">
+                    <span id="logToggleText">Start Live Feed</span>
+                </button>
+            </div>
+            <div class="real-time-log" id="realTimeLog">
+                <div class="log-entry">
+                    <span class="log-timestamp">[System Ready]</span>
+                    <span class="log-level-info">[INFO]</span>
+                    Admin dashboard initialized
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div id="createUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('createUserModal')">&times;</span>
+            <h2>👤 Create New User</h2>
+            <form onsubmit="createUser(event)">
+                <div class="form-group">
+                    <label for="newUsername">Username:</label>
+                    <input type="text" id="newUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="newEmail">Email:</label>
+                    <input type="email" id="newEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Password:</label>
+                    <input type="password" id="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newFirstName">First Name:</label>
+                    <input type="text" id="newFirstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newLastName">Last Name:</label>
+                    <input type="text" id="newLastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newCountry">Country:</label>
+                    <input type="text" id="newCountry" required>
+                </div>
+                <div class="form-group">
+                    <label for="newBalance">Initial Balance:</label>
+                    <input type="number" id="newBalance" min="0" step="0.01" value="100.00">
+                </div>
+                <button type="submit" class="btn btn-success">Create User</button>
+            </form>
+            <div id="createUserMessage"></div>
+        </div>
+    </div>
+
+    <!-- User Details Modal -->
+    <div id="userDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('userDetailsModal')">&times;</span>
+            <h2>👤 User Details</h2>
+            <div id="userDetailsContent">
+                <!-- User details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Session Details Modal -->
+    <div id="gameDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('gameDetailsModal')">&times;</span>
+            <h2>🎮 Game Session Details</h2>
+            <div id="gameDetailsContent">
+                <!-- Game details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Outcome Override Modal -->
+    <div id="gameOverrideModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('gameOverrideModal')">&times;</span>
+            <h2>🎯 Set Game Outcome Override</h2>
+            <form onsubmit="setGameOverride(event)">
+                <div class="form-group">
+                    <label for="overrideUserId">User ID:</label>
+                    <input type="number" id="overrideUserId" required min="1">
+                    <small>Enter the ID of the user to override</small>
+                </div>
+                <div class="form-group">
+                    <label for="overrideGameType">Game Type:</label>
+                    <select id="overrideGameType" required>
+                        <option value="">Select Game</option>
+                        <option value="slot_machine">Slot Machine</option>
+                        <option value="blackjack">Blackjack</option>
+                        <option value="roulette">Roulette</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="overrideOutcome">Force Outcome:</label>
+                    <select id="overrideOutcome" required>
+                        <option value="">Select Outcome</option>
+                        <option value="win">Win</option>
+                        <option value="lose">Lose</option>
+                        <option value="jackpot">Jackpot (Slots only)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="overrideExpires">Expires in (minutes):</label>
+                    <input type="number" id="overrideExpires" value="60" min="1" max="1440" required>
+                    <small>Override will be removed after this many minutes</small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Set Override</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('gameOverrideModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let authToken = localStorage.getItem('adminToken');
+        let currentAdmin = null;
+        let websocket = null;
+        let realTimeLogEnabled = false;
+        let currentPage = 1;
+        let usersPerPage = 10;
+        let revenueChartInstance = null;
+        let gamePopularityChartInstance = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!authToken) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+            
+            initializeDashboard();
+        });
+
+        async function initializeDashboard() {
+            try {
+                await validateAdminToken();
+                await loadDashboardData();
+                connectWebSocket();
+                setupAutoRefresh();
+            } catch (error) {
+                console.error('Dashboard initialization failed:', error);
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        async function validateAdminToken() {
+            const response = await fetch('/api/admin/profile', {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                },
+            });
+            
+            if (!response.ok) {
+                throw new Error('Invalid admin token');
+            }
+            
+            currentAdmin = await response.json();
+            document.getElementById('adminName').textContent = `Admin: ${currentAdmin.username}`;
+        }
+
+        async function loadDashboardData() {
+            await Promise.all([
+                loadStatistics(),
+                loadUsers(),
+                loadGameSessions(),
+                loadSecurityAlerts(),
+                loadAnalytics(),
+                loadGameOverrides()
+            ]);
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/admin/statistics', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    const stats = await response.json();
+                    updateStatistics(stats);
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        function updateStatistics(stats) {
+            document.getElementById('totalUsers').textContent = stats.total_users || 0;
+            document.getElementById('gamesPlayed').textContent = stats.games_today || 0;
+            document.getElementById('totalRevenue').textContent = `$${(stats.total_revenue || 0).toFixed(2)}`;
+            document.getElementById('securityAlerts').textContent = stats.security_alerts || 0;
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`/api/admin/users?page=${currentPage}&limit=${usersPerPage}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateUsersTable(data.users);
+                    updateUsersPagination(data.total, data.page, data.pages);
+                    updateCountryFilter(data.countries);
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function updateUsersTable(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = tbody.insertRow();
+                const statusClass = user.is_active ? 'status-active' : 'status-suspended';
+                const statusText = user.is_active ? 'Active' : 'Suspended';
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${user.country}</td>
+                    <td>$${user.balance.toFixed(2)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewUserDetails(${user.id})">View</button>
+                        <button class="btn btn-warning" onclick="toggleUserStatus(${user.id}, ${user.is_active})">
+                            ${user.is_active ? 'Suspend' : 'Activate'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteUser(${user.id})">Delete</button>
+                    </td>
+                `;
+            });
+        }
+
+        function updateUsersPagination(total, page, pages) {
+            const pagination = document.getElementById('usersPagination');
+            pagination.innerHTML = '';
+            
+            // Previous button
+            if (page > 1) {
+                const prevBtn = document.createElement('button');
+                prevBtn.textContent = 'Previous';
+                prevBtn.onclick = () => {
+                    currentPage = page - 1;
+                    loadUsers();
+                };
+                pagination.appendChild(prevBtn);
+            }
+            
+            // Page numbers
+            for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.className = i === page ? 'active' : '';
+                pageBtn.onclick = () => {
+                    currentPage = i;
+                    loadUsers();
+                };
+                pagination.appendChild(pageBtn);
+            }
+            
+            // Next button
+            if (page < pages) {
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next';
+                nextBtn.onclick = () => {
+                    currentPage = page + 1;
+                    loadUsers();
+                };
+                pagination.appendChild(nextBtn);
+            }
+        }
+
+        function updateCountryFilter(countries) {
+            const filter = document.getElementById('userCountryFilter');
+            const currentValue = filter.value;
+            filter.innerHTML = '<option value="">All Countries</option>';
+            
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                filter.appendChild(option);
+            });
+            
+            filter.value = currentValue;
+        }
+
+        async function loadGameSessions() {
+            try {
+                const response = await fetch('/api/admin/game-sessions?limit=50', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    const sessions = await response.json();
+                    updateGameSessionsTable(sessions);
+                }
+            } catch (error) {
+                console.error('Error loading game sessions:', error);
+            }
+        }
+
+        function updateGameSessionsTable(sessions) {
+            const tbody = document.getElementById('gameSessionsTableBody');
+            tbody.innerHTML = '';
+            
+            sessions.forEach(session => {
+                const row = tbody.insertRow();
+                const netClass = session.net_result >= 0 ? 'result-win' : 'result-lose';
+                
+                row.innerHTML = `
+                    <td>${session.id}</td>
+                    <td>${session.user.username}</td>
+                    <td>${session.game_type}</td>
+                    <td>$${session.bet_amount.toFixed(2)}</td>
+                    <td>$${session.payout.toFixed(2)}</td>
+                    <td class="${netClass}">${session.net_result >= 0 ? '+' : ''}$${session.net_result.toFixed(2)}</td>
+                    <td>${new Date(session.timestamp).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewGameDetails(${session.id})">Details</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function loadSecurityAlerts() {
+            try {
+                const response = await fetch('/api/admin/security-alerts?limit=20', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    const alerts = await response.json();
+                    updateSecurityAlertsTable(alerts);
+                }
+            } catch (error) {
+                console.error('Error loading security alerts:', error);
+            }
+        }
+
+        function updateSecurityAlertsTable(alerts) {
+            const tbody = document.getElementById('securityAlertsTableBody');
+            tbody.innerHTML = '';
+            
+            alerts.forEach(alert => {
+                const row = tbody.insertRow();
+                const severity = (alert.severity_level || alert.risk_level || '').toString();
+                const riskClass = `alert-${severity.toLowerCase()}`;
+                let description = alert.description || alert.details || '';
+                try {
+                    // If details is JSON, try to extract a useful summary
+                    if (typeof description === 'string' && description.trim().startsWith('{')) {
+                        const parsed = JSON.parse(description);
+                        description = parsed.message || parsed.type || description;
+                    }
+                } catch (e) {}
+                
+                row.innerHTML = `
+                    <td>${alert.id}</td>
+                    <td>${alert.user ? alert.user.username : (alert.username || 'System')}</td>
+                    <td>${alert.alert_type}</td>
+                    <td><span class="status-badge ${riskClass}">${severity}</span></td>
+                    <td>${description}</td>
+                    <td>${new Date(alert.timestamp || alert.created_at).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-warning" onclick="investigateAlert(${alert.id})">Investigate</button>
+                        <button class="btn btn-success" onclick="resolveAlert(${alert.id})">Resolve</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/api/admin/analytics', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    const analytics = await response.json();
+                    renderCharts(analytics);
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function renderCharts(analytics) {
+            if (!window.Chart) {
+                console.warn('Chart.js not loaded');
+                return;
+            }
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            const revenueLabels = (analytics.revenue_trend || []).map((_, i) => `Day ${i + 1}`);
+            const revenueData = analytics.revenue_trend || [];
+            if (revenueChartInstance) {
+                revenueChartInstance.data.labels = revenueLabels;
+                revenueChartInstance.data.datasets[0].data = revenueData;
+                revenueChartInstance.update();
+            } else {
+                revenueChartInstance = new Chart(revenueCtx, {
+                    type: 'line',
+                    data: {
+                        labels: revenueLabels,
+                        datasets: [{
+                            label: 'Revenue',
+                            data: revenueData,
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            tension: 0.3
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        }
+                    }
+                });
+            }
+
+            const popularityCtx = document.getElementById('gamePopularityChart').getContext('2d');
+            const labels = Object.keys(analytics.game_popularity || {});
+            const values = Object.values(analytics.game_popularity || {});
+            if (gamePopularityChartInstance) {
+                gamePopularityChartInstance.data.labels = labels;
+                gamePopularityChartInstance.data.datasets[0].data = values;
+                gamePopularityChartInstance.update();
+            } else {
+                gamePopularityChartInstance = new Chart(popularityCtx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Popularity (%)',
+                            data: values,
+                            backgroundColor: ['#9b59b6', '#e74c3c', '#27ae60']
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // User management functions
+        async function createUser(event) {
+            event.preventDefault();
+            
+            const userData = {
+                username: document.getElementById('newUsername').value,
+                email: document.getElementById('newEmail').value,
+                password: document.getElementById('newPassword').value,
+                first_name: document.getElementById('newFirstName').value,
+                last_name: document.getElementById('newLastName').value,
+                country: document.getElementById('newCountry').value,
+                balance: parseFloat(document.getElementById('newBalance').value),
+            };
+            
+            try {
+                const response = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                    body: JSON.stringify(userData),
+                });
+                
+                if (response.ok) {
+                    showMessage('createUserMessage', 'User created successfully!', 'success');
+                    setTimeout(() => {
+                        closeModal('createUserModal');
+                        loadUsers();
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    showMessage('createUserMessage', error.detail || 'Failed to create user', 'danger');
+                }
+            } catch (error) {
+                showMessage('createUserMessage', 'Network error occurred', 'danger');
+            }
+        }
+
+        async function toggleUserStatus(userId, currentStatus) {
+            const action = currentStatus ? 'suspend' : 'activate';
+            
+            if (!confirm(`Are you sure you want to ${action} this user?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/admin/users/${userId}/toggle-status`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    loadUsers();
+                    addLogEntry(`User ${userId} ${action}d`, 'info');
+                } else {
+                    alert('Failed to update user status');
+                }
+            } catch (error) {
+                alert('Network error occurred');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    loadUsers();
+                    addLogEntry(`User ${userId} deleted`, 'warning');
+                } else {
+                    alert('Failed to delete user');
+                }
+            } catch (error) {
+                alert('Network error occurred');
+            }
+        }
+
+        async function viewUserDetails(userId) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    showUserDetailsModal(user);
+                }
+            } catch (error) {
+                alert('Failed to load user details');
+            }
+        }
+
+        function showUserDetailsModal(user) {
+            const content = document.getElementById('userDetailsContent');
+            content.innerHTML = `
+                <div class="form-group">
+                    <strong>User ID:</strong> ${user.id}
+                </div>
+                <div class="form-group">
+                    <strong>Username:</strong> ${user.username}
+                </div>
+                <div class="form-group">
+                    <strong>Email:</strong> ${user.email}
+                </div>
+                <div class="form-group">
+                    <strong>Full Name:</strong> ${user.first_name} ${user.last_name}
+                </div>
+                <div class="form-group">
+                    <strong>Country:</strong> ${user.country}
+                </div>
+                <div class="form-group">
+                    <strong>Balance:</strong> $${user.balance.toFixed(2)}
+                </div>
+                <div class="form-group">
+                    <strong>Status:</strong> ${user.is_active ? 'Active' : 'Suspended'}
+                </div>
+                <div class="form-group">
+                    <strong>Registration Date:</strong> ${new Date(user.created_at).toLocaleString()}
+                </div>
+                <div class="form-group">
+                    <strong>Last Login:</strong> ${user.last_login ? new Date(user.last_login).toLocaleString() : 'Never'}
+                </div>
+                <div class="form-group">
+                    <strong>Total Games Played:</strong> ${user.total_games || 0}
+                </div>
+                <div class="form-group">
+                    <strong>Total Wagered:</strong> $${(user.total_wagered || 0).toFixed(2)}
+                </div>
+            `;
+            
+            document.getElementById('userDetailsModal').style.display = 'block';
+        }
+
+        // WebSocket connection for real-time updates
+        function connectWebSocket() {
+            if (!currentAdmin) return;
+            
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            websocket = new WebSocket(`${wsProtocol}//${window.location.host}/ws/admin/${currentAdmin.id}`);
+            
+            websocket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            };
+            
+            websocket.onerror = function(error) {
+                console.log('WebSocket error:', error);
+                addLogEntry('WebSocket connection error', 'error');
+            };
+        }
+
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'user_activity':
+                    addLogEntry(`User ${data.username} ${data.activity}`, 'info');
+                    break;
+                case 'security_alert':
+                    addLogEntry(`Security Alert: ${data.description}`, 'warning');
+                    loadSecurityAlerts();
+                    break;
+                case 'game_result':
+                    addLogEntry(`Game completed: ${data.game_type} - $${data.net_result}`, 'info');
+                    break;
+                case 'statistics_update':
+                    updateStatistics(data.stats);
+                    break;
+            }
+        }
+
+        // Real-time logging
+        function toggleRealTimeLog() {
+            realTimeLogEnabled = !realTimeLogEnabled;
+            const button = document.getElementById('logToggleText');
+            button.textContent = realTimeLogEnabled ? 'Stop Live Feed' : 'Start Live Feed';
+            
+            if (realTimeLogEnabled) {
+                addLogEntry('Real-time logging enabled', 'info');
+            } else {
+                addLogEntry('Real-time logging disabled', 'info');
+            }
+        }
+
+        function addLogEntry(message, level = 'info') {
+            if (!realTimeLogEnabled && level !== 'info') return;
+            
+            const logContainer = document.getElementById('realTimeLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `
+                <span class="log-timestamp">[${timestamp}]</span>
+                <span class="log-level-${level}">[${level.toUpperCase()}]</span>
+                ${message}
+            `;
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+            
+            // Keep only last 100 entries
+            while (logContainer.children.length > 100) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        // Search and filter functions
+        function searchUsers() {
+            const searchTerm = document.getElementById('userSearch').value;
+            // Implement user search
+            console.log('Searching users:', searchTerm);
+        }
+
+        function filterUsers() {
+            const statusFilter = document.getElementById('userStatusFilter').value;
+            const countryFilter = document.getElementById('userCountryFilter').value;
+            // Implement user filtering
+            console.log('Filtering users:', { status: statusFilter, country: countryFilter });
+        }
+
+        function filterGameSessions() {
+            const gameType = document.getElementById('gameTypeFilter').value;
+            const dateFrom = document.getElementById('gameDateFrom').value;
+            const dateTo = document.getElementById('gameDateTo').value;
+            // Implement game session filtering
+            console.log('Filtering games:', { gameType, dateFrom, dateTo });
+        }
+
+        // Utility functions
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        function showCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'block';
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            if (websocket) {
+                websocket.close();
+            }
+            window.location.href = 'admin-login.html';
+        }
+
+        function setupAutoRefresh() {
+            // Refresh statistics every 30 seconds
+            setInterval(loadStatistics, 30000);
+            
+            // Refresh game sessions every 60 seconds
+            setInterval(loadGameSessions, 60000);
+            
+            // Refresh security alerts every 45 seconds
+            setInterval(loadSecurityAlerts, 45000);
+            
+            // Refresh game overrides every 30 seconds
+            setInterval(loadGameOverrides, 30000);
+        }
+
+        // Game Override Functions
+        async function loadGameOverrides() {
+            try {
+                const response = await fetch('/api/admin/game-overrides', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const overrides = await response.json();
+                    updateGameOverridesTable(overrides);
+                    updateActiveOverridesCount(overrides.length);
+                } else {
+                    console.error('Failed to load game overrides');
+                }
+            } catch (error) {
+                console.error('Error loading game overrides:', error);
+            }
+        }
+
+        function updateGameOverridesTable(overrides) {
+            const tbody = document.getElementById('gameOverridesTableBody');
+            
+            if (overrides.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #7f8c8d; padding: 20px;">
+                            No active game outcome overrides
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = overrides.map(override => {
+                const expiresAt = new Date(override.expires_at);
+                const timeLeft = Math.max(0, Math.floor((expiresAt - new Date()) / 60000)); // minutes
+                
+                return `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <strong>${override.username}</strong>
+                                <small>ID: ${override.user_id}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="game-type-badge">${override.game_type}</span>
+                        </td>
+                        <td>
+                            <span class="outcome-badge outcome-${override.force_outcome}">
+                                ${override.force_outcome.toUpperCase()}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="time-remaining">
+                                ${timeLeft > 0 ? `${timeLeft}m` : 'Expired'}
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" 
+                                    onclick="removeGameOverride(${override.user_id}, '${override.game_type}')">
+                                Remove
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateActiveOverridesCount(count) {
+            document.getElementById('activeOverridesCount').textContent = count;
+        }
+
+        async function setGameOverride(event) {
+            event.preventDefault();
+            
+            const userId = document.getElementById('overrideUserId').value;
+            const gameType = document.getElementById('overrideGameType').value;
+            const outcome = document.getElementById('overrideOutcome').value;
+            const expiresIn = document.getElementById('overrideExpires').value;
+
+            try {
+                const response = await fetch('/api/admin/game-override', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        user_id: parseInt(userId),
+                        game_type: gameType,
+                        force_outcome: outcome,
+                        duration_minutes: parseInt(expiresIn)
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(result.message, 'success');
+                    closeModal('gameOverrideModal');
+                    loadGameOverrides(); // Refresh the list
+                    
+                    // Reset form
+                    document.getElementById('overrideUserId').value = '';
+                    document.getElementById('overrideGameType').value = '';
+                    document.getElementById('overrideOutcome').value = '';
+                    document.getElementById('overrideExpires').value = '60';
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to set override', 'error');
+                }
+            } catch (error) {
+                console.error('Error setting game override:', error);
+                showToast('Error setting game override', 'error');
+            }
+        }
+
+        async function removeGameOverride(userId, gameType) {
+            if (!confirm(`Remove game outcome override for user ${userId} in ${gameType}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/game-override/${userId}/${gameType}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(result.message, 'success');
+                    loadGameOverrides(); // Refresh the list
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to remove override', 'error');
+                }
+            } catch (error) {
+                console.error('Error removing game override:', error);
+                showToast('Error removing game override', 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            // Simple toast notification
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                z-index: 10000;
+                font-weight: bold;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff'};
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // Initialize with sample log entry
+        setTimeout(() => {
+            addLogEntry('Admin dashboard fully loaded', 'info');
+        }, 1000);
+    </script>
+</body>
+</html>

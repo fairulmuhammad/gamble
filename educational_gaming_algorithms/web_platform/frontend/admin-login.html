@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Educational Gaming Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .educational-warning {
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            margin-top: 60px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .login-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .admin-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .login-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .security-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 80px 20px 20px;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="educational-warning">
+        🛡️ ADMIN ACCESS - Educational Gaming Platform Administration
+    </div>
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="admin-icon">🛡️</div>
+            <h1>Admin Login</h1>
+            <p>Secure access to platform management</p>
+        </div>
+
+        <form onsubmit="adminLogin(event)">
+            <div class="form-group">
+                <label for="adminUsername">Administrator Username:</label>
+                <input type="text" id="adminUsername" required value="admin">
+            </div>
+            
+            <div class="form-group">
+                <label for="adminPassword">Administrator Password:</label>
+                <input type="password" id="adminPassword" required value="admin123">
+            </div>
+            
+            <button type="submit" class="login-button" id="loginButton">
+                🔐 Access Dashboard
+            </button>
+        </form>
+
+        <div id="loginMessage"></div>
+
+        <div class="security-note">
+            <strong>⚠️ Educational Demo:</strong><br>
+            Default credentials: admin / admin123<br>
+            This is for learning purposes only!
+        </div>
+
+        <div class="back-link">
+            <a href="player.html">← Back to Player Interface</a>
+        </div>
+    </div>
+
+    <script>
+        async function adminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const button = document.getElementById('loginButton');
+            const messageDiv = document.getElementById('loginMessage');
+            
+            // Disable button and show loading
+            button.disabled = true;
+            button.textContent = '🔄 Authenticating...';
+            
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password }),
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Store admin token
+                    localStorage.setItem('adminToken', data.access_token);
+                    
+                    // Show success message
+                    messageDiv.innerHTML = '<div class="alert alert-success">Login successful! Redirecting to dashboard...</div>';
+                    
+                    // Redirect to admin dashboard
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1500);
+                } else {
+                    // Show error message
+                    messageDiv.innerHTML = `<div class="alert alert-danger">${data.detail || 'Login failed'}</div>`;
+                }
+            } catch (error) {
+                // Network error
+                messageDiv.innerHTML = '<div class="alert alert-danger">Network error occurred. Please try again.</div>';
+            } finally {
+                // Re-enable button
+                button.disabled = false;
+                button.textContent = '🔐 Access Dashboard';
+            }
+        }
+
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const adminToken = localStorage.getItem('adminToken');
+            if (adminToken) {
+                // Verify token is still valid
+                fetch('/api/admin/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                    },
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Token is valid, redirect to dashboard
+                        window.location.href = 'admin.html';
+                    } else {
+                        // Token is invalid, remove it
+                        localStorage.removeItem('adminToken');
+                    }
+                })
+                .catch(error => {
+                    // Network error, remove token to be safe
+                    localStorage.removeItem('adminToken');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
